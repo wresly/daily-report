@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daily Cash Report</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            padding: 20px 16px 40px;
+        }
+
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a202c;
+            font-size: 1.45rem;
+            margin-bottom: 4px;
+        }
+
+        .date-label {
+            text-align: center;
+            color: #718096;
+            font-size: 0.88rem;
+            margin-bottom: 20px;
+        }
+
+        /* CARD */
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .section-header h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #a0aec0;
+            margin: 0;
+        }
+
+        .tag {
+            font-size: 0.72rem;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-weight: 600;
+        }
+
+        .tag.green {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .tag.red {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+
+        .tag.blue {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+
+        .tag.purple {
+            background: #e9d8fd;
+            color: #553c9a;
+        }
+
+        /* ENTRY ROW (display) */
+        .entry-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 10px 12px;
+            background: #f7fafc;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .entry-left {
+            flex: 1;
+        }
+
+        .entry-title {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .entry-sub {
+            font-size: 0.78rem;
+            color: #718096;
+            margin-top: 2px;
+        }
+
+        .entry-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .entry-amount {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .entry-amount.red {
+            color: #c53030;
+        }
+
+        .entry-amount.green {
+            color: #276749;
+        }
+
+        .entry-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+            justify-content: flex-end;
+        }
+
+        .btn-edit,
+        .btn-del {
+            border: none;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn-edit {
+            background: #ebf4ff;
+            color: #2b6cb0;
+        }
+
+        .btn-del {
+            background: #fff5f5;
+            color: #c53030;
+        }
+
+        /* ADD BUTTON */
+        .btn-add {
+            width: 100%;
+            background: none;
+            border: 1.5px dashed #667eea;
+            color: #667eea;
+            border-radius: 10px;
+            padding: 9px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+
+        .btn-add:hover {
+            background: #ebf4ff;
+        }
+
+        /* SUMMARY */
+        .summary-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 14px;
+            color: white;
+        }
+
+        .summary-card h2 {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            opacity: 0.75;
+            margin-bottom: 14px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.92rem;
+            margin-bottom: 7px;
+            opacity: 0.9;
+        }
+
+        .summary-row.total {
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            padding-top: 10px;
+            margin-top: 6px;
+            font-weight: 700;
+            font-size: 1.08rem;
+            opacity: 1;
+        }
+
+        .summary-row .neg {
+            color: #fbb6ce;
+        }
+
+        .summary-row .pos {
+            color: #b9f6ca;
+        }
+
+        /* BREAKDOWN */
+        .breakdown {
+            margin-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 10px;
+        }
+
+        .breakdown-title {
+            font-size: 0.75rem;
+            opacity: 0.65;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            opacity: 0.8;
+            margin-bottom: 3px;
+        }
+
+        /* WA BUTTON */
+        .btn-wa {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+        }
+
+        .btn-wa svg {
+            width: 22px;
+            height: 22px;
+            fill: white;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 420px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 {
+            font-size: 1rem;
+            color: #1a202c;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: #4a5568;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #1a202c;
+            background: #f7fafc;
+            -webkit-appearance: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 11px;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            color: #4a5568;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            flex: 2;
+            padding: 11px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-save:hover {
+            background: #5a67d8;
+        }
+
+        input[type="date"] {
+            color: #4a5568;
+        }
+
+        /* Payment method pill */
+        .pill {
+            display: inline-block;
+            font-size: 0.72rem;
+            border-radius: 20px;
+            padding: 1px 8px;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .pill-cash {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .pill-card {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+
+        .pill-transfer {
+            background: #e9d8fd;
+            color: #553c9a;
+        }
+
+        .pill-qris {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        .pill-in {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .pill-out {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>📋 Daily Cash Report</h1>
+        <p class="date-label" id="dateLine"></p>
+
+        <!-- Date -->
+        <div class="card">
+            <div class="section-header" style="margin-bottom:0">
+                <h2>Report Date</h2>
+            </div>
+            <input type="date" id="reportDate"
+                style="margin-top:12px;width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:0.95rem;background:#f7fafc;" />
+        </div>
+
+        <!-- Cash Morning -->
+        <div class="card">
+            <div class="section-header">
+                <h2>💰 Opening Cash</h2>
+            </div>
+            <input type="number" id="cashMorning" placeholder="0" min="0" oninput="recalc()"
+                style="width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;background:#f7fafc;" />
+        </div>
+
+        <!-- Income -->
+        <div class="card">
+            <div class="section-header">
+                <h2>💵 Income</h2>
+                <span class="tag green">Income</span>
+            </div>
+            <div id="incomeList"></div>
+            <button class="btn-add" onclick="openModal('income')">+ Add Income</button>
+        </div>
+
+        <!-- Spendings -->
+        <div class="card">
+            <div class="section-header">
+                <h2>💸 Spendings</h2>
+                <span class="tag red">Expense</span>
+            </div>
+            <div id="spendingList"></div>
+            <button class="btn-add" onclick="openModal('spending')">+ Add Spending</button>
+        </div>
+
+        <!-- Cash Advance -->
+        <div class="card">
+            <div class="section-header">
+                <h2>📝 Cash Advance</h2>
+                <span class="tag purple">Advance</span>
+            </div>
+            <div id="cashAdvanceList"></div>
+            <button class="btn-add" onclick="openModal('cash-advance')">+ Add Cash Advance</button>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-card">
+            <h2>📊 Cash Summary</h2>
+            <div class="summary-row"><span>Opening Cash</span><span id="s_morning">Rp 0</span></div>
+            <div class="summary-row"><span>Total Cash Income</span><span class="pos" id="s_income">Rp 0</span></div>
+            <div class="summary-row"><span>Guide Commission</span><span class="neg" id="s_guide">Rp 0</span></div>
+            <div class="summary-row"><span>Total Cash Spending</span><span class="neg" id="s_spending">Rp 0</span></div>
+            <div class="summary-row"><span>Cash Advance</span><span class="neg" id="s_advance">Rp 0</span></div>
+            <div class="summary-row total"><span>Closing Cash</span><span id="s_closing">Rp 0</span></div>
+
+            <!-- Payment method breakdown -->
+            <div class="breakdown">
+                <div class="breakdown-title">Income by Payment Method</div>
+                <div class="breakdown-row"><span>Cash</span><span id="b_cash">Rp 0</span></div>
+                <div class="breakdown-row"><span>Card</span><span id="b_card">Rp 0</span></div>
+                <div class="breakdown-row"><span>Transfer</span><span id="b_transfer">Rp 0</span></div>
+                <div class="breakdown-row"><span>QRIS</span><span id="b_qris">Rp 0</span></div>
+            </div>
+        </div>
+
+        <!-- WhatsApp -->
+        <button class="btn-wa" onclick="sendWhatsApp()">
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+            </svg>
+            Share via WhatsApp
+        </button>
+
+    </div>
+
+    <!-- ===================== MODAL ===================== -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+        <div class="modal" id="modalBox">
+            <h3 id="modalTitle">Add Entry</h3>
+            <div id="modalBody"></div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-save" onclick="saveEntry()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── DATA ──────────────────────────────────────────
+        let income = JSON.parse(localStorage.getItem('incomeData')) || [];
+        let spending = JSON.parse(localStorage.getItem('spendingData')) || [];
+        let cashAdvance = JSON.parse(localStorage.getItem('cashAdvanceData')) || [];
+
+        renderIncome(); renderSpending(); renderCashAdvances();
+        recalc();
+
+        let modalType = '';
+        let editIndex = -1;
+
+        const METHODS = ['Cash', 'Card', 'Transfer', 'QRIS'];
+
+        // ── DATE ─────────────────────────────────────────
+        const todayD = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        document.getElementById('reportDate').value =
+            `${todayD.getFullYear()}-${pad(todayD.getMonth() + 1)}-${pad(todayD.getDate())}`;
+
+        function updateDateLabel() {
+            const v = document.getElementById('reportDate').value;
+            const d = v ? new Date(v) : new Date();
+            document.getElementById('dateLine').textContent =
+                d.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        document.getElementById('reportDate').addEventListener('change', updateDateLabel);
+        updateDateLabel();
+
+        // ── FORMAT ────────────────────────────────────────
+        function fmt(n) {
+            return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+        }
+
+        function pillHtml(method) {
+            const cls = method ? 'pill-' + method.toLowerCase() : '';
+            return `<span class="pill ${cls}">${method || ''}</span>`;
+        }
+
+        // ── RENDER ────────────────────────────────────────
+        function renderIncome() {
+            const el = document.getElementById('incomeList');
+            el.innerHTML = '';
+            income.forEach((r, i) => {
+                el.innerHTML += `
+        <div class="entry-row">
+          <div class="entry-left">
+            <div class="entry-title">${r.sales}</div>
+            <div class="entry-sub">
+              ${r.pax} pax ${pillHtml(r.method)}
+              ${r.commission > 0 ? `| Commission: ${fmt(r.commission)}` : ''}
+            </div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amount green">${fmt(r.amount)}</div>
+            <div class="entry-actions">
+              <button class="btn-edit" onclick="openModal('income',${i})">Edit</button>
+              <button class="btn-del"  onclick="deleteEntry('income',${i})">Del</button>
+            </div>
+          </div>
+        </div>`;
+            });
+        }
+
+        function renderSpending() {
+            const el = document.getElementById('spendingList');
+            el.innerHTML = '';
+            spending.forEach((r, i) => {
+                el.innerHTML += `
+        <div class="entry-row">
+          <div class="entry-left">
+            <div class="entry-title">${r.spender}</div>
+            <div class="entry-sub">${r.description} ${pillHtml(r.method)}</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amount red">${fmt(r.amount)}</div>
+            <div class="entry-actions">
+              <button class="btn-edit" onclick="openModal('spending',${i})">Edit</button>
+              <button class="btn-del"  onclick="deleteEntry('spending',${i})">Del</button>
+            </div>
+          </div>
+        </div>`;
+            });
+        }
+
+        function renderCashAdvances() {
+            const el = document.getElementById('cashAdvanceList');
+            el.innerHTML = '';
+            cashAdvance.forEach((r, i) => {
+                const isOut = r.direction === 'Out';
+                el.innerHTML += `
+        <div class="entry-row">
+          <div class="entry-left">
+            <div class="entry-title">${r.description}</div>
+            <div class="entry-sub">
+              ${pillHtml(r.method)}
+              <span class="pill ${isOut ? 'pill-out' : 'pill-in'}">${r.direction}</span>
+            </div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amount ${isOut ? 'red' : 'green'}">${fmt(r.amount)}</div>
+            <div class="entry-actions">
+              <button class="btn-edit" onclick="openModal('cash-advance',${i})">Edit</button>
+              <button class="btn-del"  onclick="deleteEntry('cash-advance',${i})">Del</button>
+            </div>
+          </div>
+        </div>`;
+            });
+        }
+
+        // ── RECALC ────────────────────────────────────────
+        function recalc() {
+            const morning = parseFloat(document.getElementById('cashMorning').value) || 0;
+            const totalCashIncome = income.filter(r => r.method === 'Cash').reduce((s, r) => s + r.amount, 0);
+            const totalComm = income.reduce((s, r) => s + r.commission, 0);
+            const totalCashSpend = spending.filter(r => r.method === 'Cash').reduce((s, r) => s + r.amount, 0);
+            const advOut = cashAdvance.filter(r => r.direction === 'Out' && r.method === 'Cash').reduce((s, r) => s + r.amount, 0);
+            const advIn = cashAdvance.filter(r => r.direction === 'In' && r.method === 'Cash').reduce((s, r) => s + r.amount, 0);
+            const cashAdv = advIn - advOut;
+            const closing = morning + totalCashIncome - totalComm - totalCashSpend - advOut + advIn;
+
+            document.getElementById('s_morning').textContent = fmt(morning);
+            document.getElementById('s_income').textContent = fmt(totalCashIncome);
+            document.getElementById('s_guide').textContent = fmt(totalComm);
+            document.getElementById('s_spending').textContent = fmt(totalCashSpend);
+            document.getElementById('s_advance').textContent = fmt(cashAdv);
+            document.getElementById('s_closing').textContent = fmt(closing);
+
+            // breakdown by payment method
+            ['cash', 'card', 'transfer', 'qris'].forEach(m => {
+                const total = income.filter(r => r.method.toLowerCase() === m).reduce((s, r) => s + r.amount, 0);
+                document.getElementById('b_' + m).textContent = fmt(total);
+            });
+        }
+
+        // ── MODAL ────────────────────────────────────────
+        function openModal(type, index = -1) {
+            modalType = type;
+            editIndex = index;
+            const isEdit = index >= 0;
+
+            const titles = { income: 'income entry', spending: 'spending', 'cash-advance': 'advance' };
+            document.getElementById('modalTitle').textContent =
+                (isEdit ? 'Edit ' : 'Add ') + titles[type];
+
+            let data = {};
+            if (isEdit) {
+                if (type === 'income') data = income[index];
+                if (type === 'spending') data = spending[index];
+                if (type === 'cash-advance') data = cashAdvance[index];
+            }
+
+            const methodOpts = METHODS.map(m =>
+                `<option value="${m}" ${data.method === m ? 'selected' : ''}>${m}</option>`).join('');
+
+            let html = '';
+
+            if (type === 'income') {
+                html = `
+        <div class="form-group">
+          <label>Sales Description</label>
+          <input type="text" id="f_sales" placeholder="e.g. Lunch Set Menu" value="${data.sales || 'Food'}" />
+        </div>
+        <div class="form-group">
+          <label>Pax</label>
+          <input type="number" id="f_pax" placeholder="0" min="0" value="${data.pax || ''}" />
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="f_method">${methodOpts}</select>
+        </div>
+        <div class="form-group">
+          <label>Guide Commission (Rp)</label>
+          <input type="number" id="f_commission" placeholder="0" min="0" value="${data.commission || ''}" />
+        </div>
+        <div class="form-group">
+          <label>Total Sales (Rp)</label>
+          <input type="number" id="f_amount" placeholder="0" min="0" value="${data.amount || ''}" />
+        </div>`;
+            }
+
+            if (type === 'spending') {
+                html = `
+        <div class="form-group">
+          <label>Spender</label>
+          <input type="text" id="f_spender" placeholder="e.g. Budi" value="${data.spender || ''}" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="f_description" placeholder="e.g. Market supplies" value="${data.description || ''}" />
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="f_method">${methodOpts}</select>
+        </div>
+        <div class="form-group">
+          <label>Total (Rp)</label>
+          <input type="number" id="f_amount" placeholder="0" min="0" value="${data.amount || ''}" />
+        </div>`;
+            }
+
+            if (type === 'cash-advance') {
+                const dirOpts = ['Out (New Advance)', 'In (Return)'].map(d => {
+                    const val = d.startsWith('Out') ? 'Out' : 'In';
+                    return `<option value="${val}" ${data.direction === val ? 'selected' : ''}>${d}</option>`;
+                }).join('');
+                html = `
+        <div class="form-group">
+          <label>Description / Person</label>
+          <input type="text" id="f_description" placeholder="e.g. Cash advance - Budi" value="${data.description || ''}" />
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="f_method">${methodOpts}</select>
+        </div>
+        <div class="form-group">
+          <label>Direction</label>
+          <select id="f_direction">${dirOpts}</select>
+        </div>
+        <div class="form-group">
+          <label>Amount (Rp)</label>
+          <input type="number" id="f_amount" placeholder="0" min="0" value="${data.amount || ''}" />
+        </div>`;
+            }
+
+            document.getElementById('modalBody').innerHTML = html;
+            document.getElementById('modalOverlay').classList.add('open');
+
+            // focus first input
+            setTimeout(() => {
+                const first = document.querySelector('#modalBody input, #modalBody select');
+                if (first) first.focus();
+            }, 100);
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('open');
+        }
+
+        function closeModalOutside(e) {
+            if (e.target === document.getElementById('modalOverlay')) closeModal();
+        }
+
+        function saveEntry() {
+            const type = modalType;
+            const g = id => document.getElementById(id);
+            const val = id => { const el = g(id); return el ? el.value.trim() : ''; };
+            const num = id => { const el = g(id); return el ? (parseFloat(el.value) || 0) : 0; };
+
+            if (type === 'income') {
+                if (!val('f_sales') || !num('f_pax') || !num('f_amount')) return alert('Please fill Sales and Amount.');
+                const entry = {
+                    sales: val('f_sales'),
+                    pax: num('f_pax'),
+                    method: val('f_method'),
+                    commission: num('f_commission'),
+                    amount: num('f_amount'),
+                };
+                editIndex >= 0 ? income[editIndex] = entry : income.push(entry);
+                renderIncome();
+            }
+
+            if (type === 'spending') {
+                if (!val('f_spender') || !num('f_amount')) return alert('Please fill Spender and Amount.');
+                const entry = {
+                    spender: val('f_spender'),
+                    description: val('f_description'),
+                    method: val('f_method'),
+                    amount: num('f_amount'),
+                };
+                editIndex >= 0 ? spending[editIndex] = entry : spending.push(entry);
+                renderSpending();
+            }
+
+            if (type === 'cash-advance') {
+                if (!val('f_description') || !num('f_amount')) return alert('Please fill Description and Amount.');
+                const entry = {
+                    description: val('f_description'),
+                    method: val('f_method'),
+                    direction: val('f_direction'),
+                    amount: num('f_amount'),
+                };
+                editIndex >= 0 ? cashAdvance[editIndex] = entry : cashAdvance.push(entry);
+                renderCashAdvances();
+            }
+            localStorage.setItem('incomeData', JSON.stringify(income));
+            localStorage.setItem('spendingData', JSON.stringify(spending));
+            localStorage.setItem('cashAdvanceData', JSON.stringify(cashAdvance));
+            closeModal();
+            recalc();
+        }
+
+        function deleteEntry(type, index) {
+            if (!confirm('Delete this entry?')) return;
+            if (type === 'income') income.splice(index, 1);
+            if (type === 'spending') spending.splice(index, 1);
+            if (type === 'cash-advance') cashAdvance.splice(index, 1);
+            renderIncome(); renderSpending(); renderCashAdvances();
+            localStorage.setItem('incomeData', JSON.stringify(income));
+            localStorage.setItem('spendingData', JSON.stringify(spending));
+            localStorage.setItem('cashAdvanceData', JSON.stringify(cashAdvance));
+            recalc();
+        }
+
+        // ── WHATSAPP ─────────────────────────────────────
+        function sendWhatsApp() {
+            const dateVal = document.getElementById('reportDate').value;
+            const dateStr = new Date(dateVal).toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const morning = parseFloat(document.getElementById('cashMorning').value) || 0;
+            const totalIncome = income.reduce((s, r) => s + r.amount, 0);
+            const totalComm = income.reduce((s, r) => s + r.commission, 0);
+            const totalSpend = spending.reduce((s, r) => s + r.amount, 0);
+            const advOut = cashAdvance.filter(r => r.direction === 'Out').reduce((s, r) => s + r.amount, 0);
+            const advIn = cashAdvance.filter(r => r.direction === 'In').reduce((s, r) => s + r.amount, 0);
+
+
+            const cashIncome = income.filter(r => r.method === 'Cash').reduce((s, r) => s + r.amount, 0);
+            const totalCashSpend = spending.filter(r => r.method === 'Cash').reduce((s, r) => s + r.amount, 0);
+            const advOutCash = cashAdvance.filter(r => r.direction === 'Out' && r.method === 'Cash').reduce((s, r) => s + r.amount, 0);
+            const advInCash = cashAdvance.filter(r => r.direction === 'In' && r.method === 'Cash').reduce((s, r) => s + r.amount, 0);
+
+            const closing = morning + cashIncome - totalComm - totalCashSpend - advOutCash + advInCash;
+
+            let msg = `*DAILY CASH REPORT*\n`;
+            msg += `${dateStr}\n`;
+            msg += `${'─'.repeat(28)}\n\n`;
+
+            msg += `*Opening Cash:* ${fmt(morning)}\n\n`;
+
+            msg += `*F&B Income*\n`;
+            if (income.length === 0) {
+                msg += `   — no entries —\n`;
+            } else {
+                income.forEach(r => {
+                    msg += `   • ${fmt(r.amount)} | (${r.pax} Pax/${r.method})\n`;
+                    if (r.commission > 0) msg += `     Commission: -${fmt(r.commission)}\n`;
+                });
+                msg += `   *Total Income: ${fmt(totalIncome)}*\n`;
+                if (totalComm > 0) msg += `   *Total Commission: -${fmt(totalComm)}*\n`;
+            }
+            msg += `\n`;
+
+            msg += `*Spendings*\n`;
+            if (spending.length === 0) {
+                msg += `   — no entries —\n`;
+            } else {
+                spending.forEach(r => {
+                    msg += `   • ${r.spender} — ${r.description}\n`;
+                    msg += `     ${r.method} | ${fmt(r.amount)}\n`;
+                });
+                msg += `   *Total: ${fmt(totalSpend)}*\n`;
+            }
+            msg += `\n`;
+
+            msg += `*Cash Advance*\n`;
+            if (cashAdvance.length === 0) {
+                msg += `   — no entries —\n`;
+            } else {
+                cashAdvance.forEach(r => {
+                    const arrow = r.direction === 'Out' ? 'OUT' : 'IN';
+                    msg += `   • ${r.description}\n`;
+                    msg += `     ${arrow} | ${r.method} | ${fmt(r.amount)}\n`;
+                });
+            }
+            msg += `\n`;
+
+            // Payment breakdown
+            const byMethod = {};
+            income.forEach(r => {
+                byMethod[r.method] = (byMethod[r.method] || 0) + r.amount;
+            });
+            msg += `*Income by Payment Method*\n`;
+            Object.entries(byMethod).forEach(([m, v]) => {
+                msg += `   • ${m}: ${fmt(v)}\n`;
+            });
+            msg += `\n`;
+
+            msg += `${'─'.repeat(28)}\n`;
+            msg += `*Closing Cash: ${fmt(closing)}*\n`;
+            msg += `${'─'.repeat(28)}\n`;
+
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // ── KEYBOARD ─────────────────────────────────────
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'Enter' && document.getElementById('modalOverlay').classList.contains('open')) saveEntry();
+        });
+    </script>
+</body>
+
+</html>
